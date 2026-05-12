@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Physics 101 Midterm Examination</title>
+   <style>
+       * {
+           margin: 0;
+           padding: 0;
+           box-sizing: border-box;
+       }
+       
+       body {
+           font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+           background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+           min-height: 100vh;
+           color: #eaeaea;
+           padding: 20px;
+       }
+       
+       .container {
+           max-width: 900px;
+           margin: 0 auto;
+       }
+       
+       .header {
+           text-align: center;
+           padding: 30px 20px;
+           background: rgba(255,255,255,0.05);
+           border-radius: 20px;
+           margin-bottom: 30px;
+           border: 1px solid rgba(255,255,255,0.1);
+           backdrop-filter: blur(10px);
+       }
+       
+       .header h1 {
+           font-size: 2.5em;
+           margin-bottom: 10px;
+           background: linear-gradient(90deg, #e94560, #ff6b6b);
+           -webkit-background-clip: text;
+           -webkit-text-fill-color: transparent;
+           background-clip: text;
+       }
+       
+       .header p {
+           color: #a0a0a0;
+           font-size: 1.1em;
+       }
+       
+       .progress-bar {
+           width: 100%;
+           height: 8px;
+           background: rgba(255,255,255,0.1);
+           border-radius: 10px;
+           margin: 20px 0;
+           overflow: hidden;
+       }
+       
+       .progress-fill {
+           height: 100%;
+           background: linear-gradient(90deg, #e94560, #ff6b6b);
+           width: 0%;
+           transition: width 0.5s ease;
+           border-radius: 10px;
+       }
+       
+       .stats {
+           display: flex;
+           justify-content: space-around;
+           margin-top: 15px;
+           flex-wrap: wrap;
+           gap: 10px;
+       }
+       
+       .stat-box {
+           background: rgba(255,255,255,0.05);
+           padding: 10px 20px;
+           border-radius: 10px;
+           border: 1px solid rgba(255,255,255,0.1);
+       }
+       
+       .stat-box span {
+           color: #e94560;
+           font-weight: bold;
+           font-size: 1.2em;
+       }
+       
+       .question-card {
+           background: rgba(255,255,255,0.05);
+           border-radius: 15px;
+           padding: 25px;
+           margin-bottom: 20px;
+           border: 1px solid rgba(255,255,255,0.1);
+           backdrop-filter: blur(10px);
+           transition: transform 0.3s ease, box-shadow 0.3s ease;
+           opacity: 0;
+           animation: fadeIn 0.5s forwards;
+       }
+       
+       .question-card:hover {
+           transform: translateY(-2px);
+           box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+       }
+       
+       @keyframes fadeIn {
+           to { opacity: 1; }
+       }
+       
+       .question-number {
+           display: inline-block;
+           background: linear-gradient(135deg, #e94560, #ff6b6b);
+           color: white;
+           width: 35px;
+           height: 35px;
+           border-radius: 50%;
+           text-align: center;
+           line-height: 35px;
+           font-weight: bold;
+           margin-right: 10px;
+           font-size: 0.9em;
+       }
+       
+       .question-text {
+           font-size: 1.15em;
+           line-height: 1.6;
+           margin-bottom: 20px;
+           color: #f0f0f0;
+       }
+       
+       .options {
+           display: flex;
+           flex-direction: column;
+           gap: 12px;
+       }
+       
+       .option {
+           background: rgba(255,255,255,0.03);
+           border: 2px solid rgba(255,255,255,0.1);
+           border-radius: 10px;
+           padding: 15px 20px;
+           cursor: pointer;
+           transition: all 0.3s ease;
+           display: flex;
+           align-items: center;
+           gap: 12px;
+       }
+       
+       .option:hover {
+           background: rgba(255,255,255,0.08);
+           border-color: rgba(233, 69, 96, 0.5);
+           transform: translateX(5px);
+       }
+       
+       .option.selected {
+           background: rgba(233, 69, 96, 0.15);
+           border-color: #e94560;
+       }
+       
+       .option.correct {
+           background: rgba(46, 204, 113, 0.15);
+           border-color: #2ecc71;
+       }
+       
+       .option.wrong {
+           background: rgba(231, 76, 60, 0.15);
+           border-color: #e74c3c;
+       }
+       
+       .option-letter {
+           display: inline-flex;
+           width: 30px;
+           height: 30px;
+           background: rgba(255,255,255,0.1);
+           border-radius: 8px;
+           align-items: center;
+           justify-content: center;
+           font-weight: bold;
+           font-size: 0.9em;
+           flex-shrink: 0;
+       }
+       
+       .option.selected .option-letter {
+           background: #e94560;
+           color: white;
+       }
+       
+       .option.correct .option-letter {
+           background: #2ecc71;
+           color: white;
+       }
+       
+       .option.wrong .option-letter {
+           background: #e74c3c;
+           color: white;
+       }
+       
+       .feedback {
+           margin-top: 15px;
+           padding: 15px;
+           border-radius: 10px;
+           display: none;
+           font-size: 0.95em;
+           line-height: 1.5;
+       }
+       
+       .feedback.show {
+           display: block;
+           animation: slideDown 0.3s ease;
+       }
+       
+       @keyframes slideDown {
+           from { opacity: 0; transform: translateY(-10px); }
+           to { opacity: 1; transform: translateY(0); }
+       }
+       
+       .feedback.correct {
+           background: rgba(46, 204, 113, 0.1);
+           border: 1px solid #2ecc71;
+           color: #2ecc71;
+       }
+       
+       .feedback.wrong {
+           background: rgba(231, 76, 60, 0.1);
+           border: 1px solid #e74c3c;
+           color: #e74c3c;
+       }
+       
+       .controls {
+           display: flex;
+           justify-content: center;
+           gap: 15px;
+           margin: 30px 0;
+           flex-wrap: wrap;
+       }
+       
+       .btn {
+           padding: 12px 30px;
+           border: none;
+           border-radius: 25px;
+           font-size: 1em;
+           cursor: pointer;
+           transition: all 0.3s ease;
+           font-weight: 600;
+           text-transform: uppercase;
+           letter-spacing: 1px;
+       }
+       
+       .btn-primary {
+           background: linear-gradient(135deg, #e94560, #ff6b6b);
+           color: white;
+           box-shadow: 0 4px 15px rgba(233, 69, 96, 0.4);
+       }
+       
+       .btn-primary:hover {
+           transform: translateY(-2px);
+           box-shadow: 0 6px 20px rgba(233, 69, 96, 0.6);
+       }
+       
+       .btn-secondary {
+           background: rgba(255,255,255,0.1);
+           color: #eaeaea;
+           border: 1px solid rgba(255,255,255,0.2);
+       }
+       
+       .btn-secondary:hover {
+           background: rgba(255,255,255,0.2);
+       }
+       
+       .result-panel {
+           display: none;
+           text-align: center;
+           padding: 40px;
+           background: rgba(255,255,255,0.05);
+           border-radius: 20px;
+           border: 1px solid rgba(255,255,255,0.1);
+           margin-bottom: 30px;
+       }
+       
+       .result-panel.show {
+           display: block;
+           animation: fadeIn 0.5s ease;
+       }
+       
+       .score-circle {
+           width: 150px;
+           height: 150px;
+           border-radius: 50%;
+           background: conic-gradient(#e94560 var(--score-deg), rgba(255,255,255,0.1) 0);
+           display: flex;
+           align-items: center;
+           justify-content: center;
+           margin: 20px auto;
+           position: relative;
+       }
+       
+       .score-circle::before {
+           content: '';
+           position: absolute;
+           width: 120px;
+           height: 120px;
+           background: #1a1a2e;
+           border-radius: 50%;
+       }
+       
+       .score-text {
+           position: relative;
+           z-index: 1;
+           font-size: 2.5em;
+           font-weight: bold;
+           color: #e94560;
+       }
+       
+       .category-tabs {
+           display: flex;
+           gap: 10px;
+           margin-bottom: 20px;
+           flex-wrap: wrap;
+           justify-content: center;
+       }
+       
+       .category-tab {
+           padding: 8px 16px;
+           background: rgba(255,255,255,0.05);
+           border: 1px solid rgba(255,255,255,0.1);
+           border-radius: 20px;
+           cursor: pointer;
+           transition: all 0.3s;
+           font-size: 0.9em;
+       }
+       
+       .category-tab.active {
+           background: linear-gradient(135deg, #e94560, #ff6b6b);
+           border-color: transparent;
+       }
+       
+       .category-tab:hover {
+           background: rgba(255,255,255,0.1);
+       }
+       
+       .formula {
+           background: rgba(0,0,0,0.3);
+           padding: 10px 15px;
+           border-radius: 8px;
+           font-family: 'Courier New', monospace;
+           color: #ff6b6b;
+           display: inline-block;
+           margin: 5px 0;
+       }
+       
+       @media (max-width: 600px) {
+           .header h1 { font-size: 1.8em; }
+           .question-card { padding: 15px; }
+           .question-text { font-size: 1em; }
+           .option { padding: 12px 15px; }
+       }
+   </style>
+</head>
+<body>
+   <div class="container">
+       <div class="header">
+           <h1>⚛️ Physics 101 Midterm</h1>
+           <p>Work, Energy, Momentum, Kinematics & Simple Harmonic Motion</p>
+           <div class="progress-bar">
+               <div class="progress-fill" id="progressFill"></div>
+           </div>
+           <div class="stats">
+               <div class="stat-box">Answered: <span id="answeredCount">0</span>/70</div>
+               <div class="stat-box">Correct: <span id="correctCount">0</span></div>
+               <div class="stat-box">Score: <span id="scorePercent">0%</span></div>
+           </div>
+       </div>
+       
+       <div class="category-tabs">
+           <div class="category-tab active" onclick="filterCategory('all')">All Questions</div>
+           <div class="category-tab" onclick="filterCategory('work')">Work & Energy</div>
+           <div class="category-tab" onclick="filterCategory('momentum')">Momentum</div>
+           <div class="category-tab" onclick="filterCategory('kinematics')">Kinematics</div>
+           <div class="category-tab" onclick="filterCategory('shm')">SHM & Elasticity</div>
+       </div>
+
+       <div id="quizContainer"></div>
+       
+       <div class="result-panel" id="resultPanel">
+           <h2>Quiz Complete! 🎉</h2>
+           <div class="score-circle" id="scoreCircle">
+               <div class="score-text" id="scoreText">0%</div>
+           </div>
+           <p id="resultMessage"></p>
+           <div class="controls">
+               <button class="btn btn-primary" onclick="restartQuiz()">Try Again</button>
+               <button class="btn btn-secondary" onclick="showReview()">Review Answers</button>
+           </div>
+       </div>
+       
+       <div class="controls" id="mainControls">
+           <button class="btn btn-primary" onclick="checkAllAnswers()">Check All Answers</button>
+           <button class="btn btn-secondary" onclick="restartQuiz()">Reset Quiz</button>
+       </div>
+   </div>
+
+   <script>
+       const questions = [
+           {
+               id: 1,
+               category: 'work',
+               question: "Which of the following is the SI unit of work?",
+               options: ["Joule", "Watt", "Newton", "Pascal"],
+               correct: 0,
+               explanation: "The SI unit of work is the Joule (J), which is equal to one Newton-meter. Watt is the unit of power, Newton is the unit of force, and Pascal is the unit of pressure."
+           },
+           {
+               id: 2,
+               category: 'work',
+               question: "Work is said to be done when:",
+               options: ["A force is applied", "There is displacement in the direction of force", "There is no movement", "Force is applied but displacement is zero"],
+               correct: 1,
+               explanation: "Work is done when a force causes displacement in the direction of the force. W = F × d × cos(θ). If there's no displacement or force is perpendicular to displacement, no work is done."
+           },
+           {
+               id: 3,
+               category: 'work',
+               question: "The ability to do work is called:",
+               options: ["Power", "Energy", "Force", "Momentum"],
+               correct: 1,
+               explanation: "Energy is defined as the ability or capacity to do work. It comes in various forms: kinetic, potential, thermal, chemical, etc."
+           },
+           {
+               id: 4,
+               category: 'work',
+               question: "Kinetic energy depends on:",
+               options: ["Mass and velocity", "Mass and height", "Force and displacement", "Pressure and volume"],
+               correct: 0,
+               explanation: "Kinetic energy is given by KE = ½mv², so it depends on both mass (m) and velocity (v)."
+           },
+           {
+               id: 5,
+               category: 'work',
+               question: "What is the formula for gravitational potential energy?",
+               options: ["KE = ½mv²", "PE = mgh", "W = F×d", "P = W/t"],
+               correct: 1,
+               explanation: "Gravitational potential energy is PE = mgh, where m is mass, g is acceleration due to gravity (9.8 m/s²), and h is height above the reference point."
+           },
+           {
+               id: 6,
+               category: 'work',
+               question: "Power is defined as:",
+               options: ["Energy per unit time", "Work done per unit time", "Force applied per unit time", "Displacement per unit time"],
+               correct: 1,
+               explanation: "Power is the rate at which work is done: P = W/t. The SI unit is Watt (W), which equals one Joule per second."
+           },
+           {
+               id: 7,
+               category: 'work',
+               question: "If a 10 N force moves an object 5 meters in the direction of the force, how much work is done?",
+               options: ["2 J", "50 J", "15 J", "100 J"],
+               correct: 1,
+               explanation: "W = F × d = 10 N × 5 m = 50 J. Since the force and displacement are in the same direction, cos(0°) = 1."
+           },
+           {
+               id: 8,
+               category: 'work',
+               question: "The SI unit of power is:",
+               options: ["Joule", "Watt", "Newton", "Horsepower"],
+               correct: 1,
+               explanation: "The SI unit of power is the Watt (W). 1 W = 1 J/s. Horsepower is a non-SI unit commonly used for engines (1 hp ≈ 746 W)."
+           },
+           {
+               id: 9,
+               category: 'work',
+               question: "A 100 W bulb is turned on for 10 seconds. How much energy is consumed?",
+               options: ["1 J", "10 J", "1000 J", "10,000 J"],
+               correct: 2,
+               explanation: "Energy = Power × Time = 100 W × 10 s = 1000 J. This is also equal to 1 kJ (kilojoule)."
+           },
+           {
+               id: 10,
+               category: 'work',
+               question: "If the velocity of an object doubles, its kinetic energy:",
+               options: ["Remains the same", "Doubles", "Triples", "Quadruples"],
+               correct: 3,
+               explanation: "Since KE = ½mv², if velocity doubles (v → 2v), KE becomes ½m(2v)² = ½m(4v²) = 4 × (½mv²). The kinetic energy quadruples."
+           },
+           {
+               id: 11,
+               category: 'momentum',
+               question: "The linear momentum of an object is defined as the product of its:",
+               options: ["Mass and acceleration", "Mass and velocity", "Force and time", "Velocity and time"],
+               correct: 1,
+               explanation: "Linear momentum p = mv, where m is mass and v is velocity. It is a vector quantity with direction same as velocity."
+           },
+           {
+               id: 12,
+               category: 'momentum',
+               question: "The SI unit of momentum is:",
+               options: ["kg·m/s", "N·s", "Both A and B", "J·s"],
+               correct: 2,
+               explanation: "Momentum p = mv, so units are kg·m/s. Since 1 N = 1 kg·m/s², then N·s = (kg·m/s²)·s = kg·m/s. Both units are equivalent."
+           },
+           {
+               id: 13,
+               category: 'momentum',
+               question: "Which of the following statements about momentum is true?",
+               options: ["Momentum is a scalar quantity", "Momentum is always conserved in all types of collisions", "Momentum depends only on velocity", "Momentum is measured in Joules"],
+               correct: 1,
+               explanation: "Momentum is always conserved in isolated systems (no external forces) during all types of collisions. It is a vector, depends on mass and velocity, and is measured in kg·m/s, not Joules."
+           },
+           {
+               id: 14,
+               category: 'momentum',
+               question: "The impulse experienced by an object is equal to:",
+               options: ["The change in its acceleration", "The change in its momentum", "The change in its velocity", "The change in its displacement"],
+               correct: 1,
+               explanation: "Impulse J = FΔt = Δp (change in momentum). This is the impulse-momentum theorem."
+           },
+           {
+               id: 15,
+               category: 'momentum',
+               question: "A 2 kg ball is moving with a velocity of 5 m/s. What is its momentum?",
+               options: ["2.5 kg·m/s", "10 kg·m/s", "5 kg·m/s", "20 kg·m/s"],
+               correct: 1,
+               explanation: "p = mv = 2 kg × 5 m/s = 10 kg·m/s."
+           },
+           {
+               id: 16,
+               category: 'momentum',
+               question: "After a perfectly inelastic collision, what happens to the colliding objects?",
+               options: ["They stick together and move with a common velocity", "They bounce off each other without losing kinetic energy", "They move in opposite directions with the same speed", "They stop moving completely"],
+               correct: 0,
+               explanation: "In a perfectly inelastic collision, the objects stick together and move with a common velocity. Kinetic energy is not conserved, but momentum is."
+           },
+           {
+               id: 17,
+               category: 'momentum',
+               question: "A force of 10 N is applied to an object for 5 seconds. What is the impulse delivered to the object?",
+               options: ["2 N·s", "5 N·s", "50 N·s", "100 N·s"],
+               correct: 2,
+               explanation: "Impulse J = F × Δt = 10 N × 5 s = 50 N·s. This equals the change in momentum of the object."
+           },
+           {
+               id: 18,
+               category: 'momentum',
+               question: "Which type of collision conserves both momentum and kinetic energy?",
+               options: ["Elastic collision", "Inelastic collision", "Perfectly inelastic collision", "Partially elastic collision"],
+               correct: 0,
+               explanation: "In an elastic collision, both momentum and kinetic energy are conserved. In inelastic collisions, only momentum is conserved."
+           },
+           {
+               id: 19,
+               category: 'momentum',
+               question: "If two objects collide in an isolated system, the total momentum before and after the collision is:",
+               options: ["Always conserved", "Conserved only if the collision is elastic", "Conserved only if the collision is inelastic", "Not conserved in any case"],
+               correct: 0,
+               explanation: "In an isolated system (no external forces), total momentum is ALWAYS conserved in ALL types of collisions. This is the Law of Conservation of Momentum."
+           },
+           {
+               id: 20,
+               category: 'momentum',
+               question: "A truck has a larger momentum than a car moving at the same speed because:",
+               options: ["The truck has a higher velocity", "The truck has a larger mass", "The truck experiences less friction", "The truck has a greater acceleration"],
+               correct: 1,
+               explanation: "Since p = mv and velocity is the same, the truck has more momentum because it has a larger mass."
+           },
+           {
+               id: 21,
+               category: 'kinematics',
+               question: "Kinematics is the study of:",
+               options: ["The causes of motion", "Motion without considering its causes", "Forces acting on objects", "Energy transformation"],
+               correct: 1,
+               explanation: "Kinematics describes the motion of objects (position, velocity, acceleration) without considering the forces that cause the motion."
+           },
+           {
+               id: 22,
+               category: 'kinematics',
+               question: "Which of the following is a scalar quantity?",
+               options: ["Displacement", "Velocity", "Acceleration", "Speed"],
+               correct: 3,
+               explanation: "Speed is a scalar (magnitude only). Displacement, velocity, and acceleration are vectors (magnitude and direction)."
+           },
+           {
+               id: 23,
+               category: 'kinematics',
+               question: "The slope of a position-time graph represents:",
+               options: ["Velocity", "Acceleration", "Displacement", "Speed"],
+               correct: 0,
+               explanation: "The slope of a position-time graph gives velocity. Slope = Δx/Δt = velocity. A steeper slope means higher velocity."
+           },
+           {
+               id: 24,
+               category: 'kinematics',
+               question: "A car accelerates uniformly from rest at 2 m/s². What will be its velocity after 5 seconds?",
+               options: ["2 m/s", "5 m/s", "10 m/s", "20 m/s"],
+               correct: 2,
+               explanation: "Using v = u + at, where u = 0 (from rest), a = 2 m/s², t = 5s: v = 0 + (2)(5) = 10 m/s."
+           },
+           {
+               id: 25,
+               category: 'kinematics',
+               question: "What is the area under a velocity-time graph?",
+               options: ["Acceleration", "Displacement", "Speed", "Force"],
+               correct: 1,
+               explanation: "The area under a velocity-time graph represents displacement. Area = v × t = displacement (for constant velocity)."
+           },
+           {
+               id: 26,
+               category: 'kinematics',
+               question: "An object is thrown vertically upwards. At its highest point, its velocity is:",
+               options: ["Zero", "Equal to its initial velocity", "Maximum", "Equal to acceleration due to gravity"],
+               correct: 0,
+               explanation: "At the highest point of vertical motion, the object momentarily comes to rest before falling back down, so velocity is zero."
+           },
+           {
+               id: 27,
+               category: 'kinematics',
+               question: "If an object moves in a straight line with constant speed, which statement is true?",
+               options: ["Its acceleration is increasing", "Its velocity is constant", "Its displacement is zero", "It is undergoing uniform acceleration"],
+               correct: 1,
+               explanation: "Constant speed in a straight line means constant velocity (both magnitude and direction are constant), so acceleration is zero."
+           },
+           {
+               id: 28,
+               category: 'kinematics',
+               question: "A car moves with an initial velocity of 10 m/s and accelerates at 2 m/s² for 4 seconds. What is its final velocity?",
+               options: ["12 m/s", "14 m/s", "8 m/s", "18 m/s"],
+               correct: 3,
+               explanation: "Using v = u + at: v = 10 + (2)(4) = 10 + 8 = 18 m/s."
+           },
+           {
+               id: 29,
+               category: 'kinematics',
+               question: "The equation v² = u² + 2as is used to calculate:",
+               options: ["Time", "Distance", "Final velocity", "Acceleration"],
+               correct: 2,
+               explanation: "This kinematic equation relates final velocity (v), initial velocity (u), acceleration (a), and displacement (s) without using time. It calculates final velocity when time is unknown."
+           },
+           {
+               id: 30,
+               category: 'kinematics',
+               question: "A ball is dropped from a height. Which kinematic equation can be used to find the time it takes to reach the ground?",
+               options: ["v = u + at", "s = ut + ½at²", "v² = u² + 2as", "F = ma"],
+               correct: 1,
+               explanation: "s = ut + ½at² is used to find time when displacement (height), initial velocity (u=0 for dropped object), and acceleration (g) are known."
+           },
+           {
+               id: 31,
+               category: 'kinematics',
+               question: "Newton's First Law of Motion states that an object remains at rest or in uniform motion unless acted upon by a:",
+               options: ["Gravitational force", "Balanced force", "Net external force", "Frictional force"],
+               correct: 2,
+               explanation: "Newton's First Law (Law of Inertia): An object maintains its state of motion unless acted upon by a net external force."
+           },
+           {
+               id: 32,
+               category: 'kinematics',
+               question: "The SI unit of force is:",
+               options: ["Newton", "Joule", "Watt", "Pascal"],
+               correct: 0,
+               explanation: "The Newton (N) is the SI unit of force. 1 N = 1 kg·m/s². Joule is energy, Watt is power, Pascal is pressure."
+           },
+           {
+               id: 33,
+               category: 'kinematics',
+               question: "Which of the following is an example of Newton's Third Law of Motion?",
+               options: ["A book resting on a table", "A rocket launching into space", "A ball rolling down a hill", "A car moving at constant velocity"],
+               correct: 1,
+               explanation: "A rocket launches by expelling gas downward (action), and the gas pushes the rocket upward (reaction). This is Newton's Third Law: every action has an equal and opposite reaction."
+           },
+           {
+               id: 34,
+               category: 'kinematics',
+               question: "The acceleration of an object is directly proportional to:",
+               options: ["Its velocity", "Its mass", "The net force acting on it", "The friction acting on it"],
+               correct: 2,
+               explanation: "Newton's Second Law: F = ma, so acceleration a = F/m. Acceleration is directly proportional to net force and inversely proportional to mass."
+           },
+           {
+               id: 35,
+               category: 'kinematics',
+               question: "An object with a mass of 5 kg is acted upon by a force of 20 N. What is its acceleration?",
+               options: ["2 m/s²", "4 m/s²", "5 m/s²", "10 m/s²"],
+               correct: 1,
+               explanation: "Using F = ma: a = F/m = 20 N / 5 kg = 4 m/s²."
+           },
+           {
+               id: 36,
+               category: 'kinematics',
+               question: "Which of the following forces always opposes motion?",
+               options: ["Normal force", "Tension", "Frictional force", "Gravitational force"],
+               correct: 2,
+               explanation: "Friction always acts opposite to the direction of motion (or intended motion). It converts kinetic energy into heat."
+           },
+           {
+               id: 37,
+               category: 'kinematics',
+               question: "If no external forces act on an object, its momentum:",
+               options: ["Increases", "Decreases", "Remains constant", "Becomes zero"],
+               correct: 2,
+               explanation: "With no external forces, momentum is conserved (remains constant) according to the Law of Conservation of Momentum."
+           },
+           {
+               id: 38,
+               category: 'kinematics',
+               question: "The force that keeps an object moving in a circular path is called:",
+               options: ["Centripetal force", "Gravitational force", "Frictional force", "Normal force"],
+               correct: 0,
+               explanation: "Centripetal force (F = mv²/r) is directed toward the center of the circular path and keeps the object in circular motion."
+           },
+           {
+               id: 39,
+               category: 'kinematics',
+               question: "A box is at rest on a flat surface. The force that balances the weight of the box is called:",
+               options: ["Tension", "Normal force", "Friction", "Air resistance"],
+               correct: 1,
+               explanation: "The normal force from the surface pushes up on the box, balancing the downward gravitational force (weight)."
+           },
+           {
+               id: 40,
+               category: 'kinematics',
+               question: "A person pushes a 10 kg box with a force of 50 N. If there is a frictional force of 20 N acting against the motion, what is the net force on the box?",
+               options: ["20 N", "30 N", "50 N", "70 N"],
+               correct: 1,
+               explanation: "F_net = F_applied - F_friction = 50 N - 20 N = 30 N in the direction of motion."
+           },
+           {
+               id: 41,
+               category: 'kinematics',
+               question: "The angular displacement of an object is defined as:",
+               options: ["The angle through which an object rotates", "The distance traveled along the circular path", "The time taken to complete one rotation", "The rate of change of angular velocity"],
+               correct: 0,
+               explanation: "Angular displacement (θ) is the angle through which an object rotates, measured in radians or degrees."
+           },
+           {
+               id: 42,
+               category: 'kinematics',
+               question: "The SI unit of angular velocity is:",
+               options: ["m/s", "rad/s", "N·m", "J"],
+               correct: 1,
+               explanation: "Angular velocity ω is measured in radians per second (rad/s). m/s is linear velocity, N·m is torque, J is energy."
+           },
+           {
+               id: 43,
+               category: 'kinematics',
+               question: "Which of the following quantities is a vector?",
+               options: ["Angular speed", "Angular displacement", "Angular velocity", "Rotational inertia"],
+               correct: 2,
+               explanation: "Angular velocity is a vector (has magnitude and direction along the axis of rotation). Angular speed is its scalar magnitude."
+           },
+           {
+               id: 44,
+               category: 'kinematics',
+               question: "The moment of inertia of an object depends on:",
+               options: ["Its mass and the distribution of mass about the axis of rotation", "Its total mass only", "The velocity of the object", "The gravitational force acting on it"],
+               correct: 0,
+               explanation: "Moment of inertia I = Σmr² depends on both the total mass and how that mass is distributed relative to the axis of rotation."
+           },
+           {
+               id: 45,
+               category: 'kinematics',
+               question: "What is the relationship between linear velocity (v) and angular velocity (ω) for an object moving in a circle?",
+               options: ["v = r·ω", "v = ω·r²", "v = ω/r", "v = ω·sin(r)"],
+               correct: 0,
+               explanation: "v = rω, where r is the radius. Linear velocity equals the radius times the angular velocity."
+           },
+           {
+               id: 46,
+               category: 'kinematics',
+               question: "The torque acting on an object is defined as:",
+               options: ["The force applied multiplied by the radius", "The rate of change of angular velocity", "The rotational inertia of the object", "The product of force and time"],
+               correct: 0,
+               explanation: "Torque τ = r × F (force multiplied by perpendicular distance from axis). It causes angular acceleration."
+           },
+           {
+               id: 47,
+               category: 'kinematics',
+               question: "What is the rotational equivalent of Newton's second law F = ma?",
+               options: ["τ = Iα", "τ = Iω", "τ = F·r", "τ = m·a"],
+               correct: 0,
+               explanation: "τ = Iα, where τ is torque, I is moment of inertia, and α is angular acceleration. This is the rotational analog of F = ma."
+           },
+           {
+               id: 48,
+               category: 'kinematics',
+               question: "If the angular velocity of an object increases at a constant rate, it is undergoing:",
+               options: ["Uniform rotation", "Uniform acceleration", "Uniform velocity", "Uniform deceleration"],
+               correct: 1,
+               explanation: "Constant rate of change of angular velocity means constant angular acceleration (uniform angular acceleration)."
+           },
+           {
+               id: 49,
+               category: 'kinematics',
+               question: "A flywheel is rotating with constant angular velocity. The kinetic energy of the flywheel is given by:",
+               options: ["½mv²", "½Iω²", "mgh", "½I²ω"],
+               correct: 1,
+               explanation: "Rotational kinetic energy KE = ½Iω², where I is moment of inertia and ω is angular velocity. This is the rotational analog of ½mv²."
+           },
+           {
+               id: 50,
+               category: 'kinematics',
+               question: "In a rolling object, the velocity at the point of contact with the surface is:",
+               options: ["Zero", "Equal to the velocity of the center of mass", "Equal to the speed of the object's surface", "Constant"],
+               correct: 0,
+               explanation: "In pure rolling without slipping, the point of contact is instantaneously at rest relative to the surface (velocity = 0)."
+           },
+           {
+               id: 51,
+               category: 'shm',
+               question: "Elasticity refers to the ability of a material to:",
+               options: ["Maintain a constant shape", "Return to its original shape after deformation", "Resist deformation", "Absorb energy without any change"],
+               correct: 1,
+               explanation: "Elasticity is the property of a material to return to its original shape and size after the deforming force is removed."
+           },
+           {
+               id: 52,
+               category: 'shm',
+               question: "The SI unit of stress is:",
+               options: ["N/m", "Pascal (Pa)", "Newton", "Joule"],
+               correct: 1,
+               explanation: "Stress = Force/Area, so units are N/m² = Pascal (Pa)."
+           },
+           {
+               id: 53,
+               category: 'shm',
+               question: "Which of the following is true about strain?",
+               options: ["It is a measure of the internal force in a material", "It is the ratio of change in length to the original length", "It is a scalar quantity", "It has units of force"],
+               correct: 1,
+               explanation: "Strain = ΔL/L₀ (change in length/original length). It is dimensionless (no units) and describes deformation."
+           },
+           {
+               id: 54,
+               category: 'shm',
+               question: "Hooke's Law states that the stress applied to a material is directly proportional to the:",
+               options: ["Strain", "Mass", "Density", "Temperature"],
+               correct: 0,
+               explanation: "Hooke's Law: Stress ∝ Strain (within elastic limit). The constant of proportionality is Young's Modulus."
+           },
+           {
+               id: 55,
+               category: 'shm',
+               question: "The Young's Modulus of a material measures:",
+               options: ["The material's ability to resist compressive forces", "The material's ability to return to its original shape", "The material's stiffness in response to stress", "The material's ability to conduct electricity"],
+               correct: 2,
+               explanation: "Young's Modulus (Y) = Stress/Strain. It measures the stiffness of a material - how much it resists deformation under tensile/compressive stress."
+           },
+           {
+               id: 56,
+               category: 'shm',
+               question: "Which of the following is a unit of strain?",
+               options: ["N/m²", "Pa", "m/m or unitless", "N"],
+               correct: 2,
+               explanation: "Strain is a ratio of lengths (ΔL/L), so it is dimensionless (no units). It can be expressed as m/m or as a pure number."
+           },
+           {
+               id: 57,
+               category: 'shm',
+               question: "A material that does not return to its original shape after being stretched or compressed is said to be:",
+               options: ["Perfectly elastic", "Plastic", "Brittle", "Inelastic"],
+               correct: 1,
+               explanation: "Plastic deformation is permanent - the material does not return to its original shape after the force is removed."
+           },
+           {
+               id: 58,
+               category: 'shm',
+               question: "The elastic potential energy stored in a stretched spring is given by:",
+               options: ["½kx²", "½mv²", "kx", "mgh"],
+               correct: 0,
+               explanation: "Elastic PE = ½kx², where k is the spring constant and x is the displacement from equilibrium."
+           },
+           {
+               id: 59,
+               category: 'shm',
+               question: "The bulk modulus of a material describes its resistance to:",
+               options: ["Shear stress", "Linear deformation", "Volumetric deformation", "Frictional forces"],
+               correct: 2,
+               explanation: "Bulk modulus measures resistance to uniform compression/volume change. Young's modulus is for linear deformation, shear modulus is for shear deformation."
+           },
+           {
+               id: 60,
+               category: 'shm',
+               question: "In the elastic region of a stress-strain curve, the material will:",
+               options: ["Return to its original shape once the stress is removed", "Permanently deform", "Break and fracture", "Not respond to stress"],
+               correct: 0,
+               explanation: "In the elastic region, deformation is temporary. When stress is removed, the material returns to its original shape (obeys Hooke's Law)."
+           },
+           {
+               id: 61,
+               category: 'shm',
+               question: "An object undergoing simple harmonic motion (SHM) moves:",
+               options: ["In a straight line", "In a circular path", "Back and forth around a central point", "At a constant speed"],
+               correct: 2,
+               explanation: "SHM is periodic motion where the restoring force is proportional to displacement, causing the object to oscillate back and forth about an equilibrium position."
+           },
+           {
+               id: 62,
+               category: 'shm',
+               question: "The period of oscillation for a simple pendulum depends on:",
+               options: ["The amplitude of the swing", "The mass of the bob", "The length of the pendulum", "The speed of the pendulum"],
+               correct: 2,
+               explanation: "T = 2π√(L/g). The period depends on length (L) and gravitational acceleration (g), but NOT on mass or amplitude (for small angles)."
+           },
+           {
+               id: 63,
+               category: 'shm',
+               question: "The maximum displacement from the equilibrium position in simple harmonic motion is called:",
+               options: ["Frequency", "Amplitude", "Period", "Angular velocity"],
+               correct: 1,
+               explanation: "Amplitude (A) is the maximum displacement from equilibrium. It represents the 'size' of the oscillation."
+           },
+           {
+               id: 64,
+               category: 'shm',
+               question: "The time taken for one complete oscillation in SHM is called:",
+               options: ["Angular frequency", "Period", "Frequency", "Displacement"],
+               correct: 1,
+               explanation: "Period (T) is the time for one complete cycle. Frequency (f) is the number of cycles per second (f = 1/T)."
+           },
+           {
+               id: 65,
+               category: 'shm',
+               question: "The restoring force in simple harmonic motion is directly proportional to:",
+               options: ["The velocity of the object", "The square of the displacement", "The displacement from the equilibrium position", "The time period"],
+               correct: 2,
+               explanation: "F = -kx (Hooke's Law). The restoring force is proportional to displacement from equilibrium and directed opposite to it."
+           },
+           {
+               id: 66,
+               category: 'shm',
+               question: "The equation of motion for simple harmonic motion is:",
+               options: ["F = ma", "F = -kx", "v = ωr", "v = ½kx²"],
+               correct: 1,
+               explanation: "F = -kx is the defining equation of SHM, where the restoring force is proportional to displacement and directed toward equilibrium."
+           },
+           {
+               id: 67,
+               category: 'shm',
+               question: "The frequency of an oscillating object is defined as:",
+               options: ["The number of oscillations per unit time", "The time for one complete oscillation", "The maximum displacement", "The total energy of the system"],
+               correct: 0,
+               explanation: "Frequency (f) = number of oscillations per unit time, measured in Hertz (Hz). It is the reciprocal of period (f = 1/T)."
+           },
+           {
+               id: 68,
+               category: 'shm',
+               question: "In simple harmonic motion, the velocity of the object is maximum when:",
+               options: ["The object is at the equilibrium position", "The object is at the maximum displacement", "The restoring force is at its maximum", "The object has zero kinetic energy"],
+               correct: 0,
+               explanation: "At equilibrium (x = 0), all energy is kinetic, so velocity is maximum. At maximum displacement, velocity is zero and potential energy is maximum."
+           },
+           {
+               id: 69,
+               category: 'shm',
+               question: "The total mechanical energy in a simple harmonic oscillator is:",
+               options: ["Constant", "Increases with time", "Decreases with time", "Depends on the displacement"],
+               correct: 0,
+               explanation: "In ideal SHM (no damping), total mechanical energy E = ½kA² remains constant. Energy transforms between kinetic and potential forms."
+           },
+           {
+               id: 70,
+               category: 'shm',
+               question: "The angular frequency ω of a mass-spring system is given by:",
+               options: ["ω = 2πf", "ω = √(k/m)", "ω = 1/T", "ω = √(m/k)"],
+               correct: 1,
+               explanation: "ω = √(k/m), where k is spring constant and m is mass. This gives the natural frequency of oscillation for a mass-spring system."
+           }
+       ];
+
+       let userAnswers = {};
+       let currentFilter = 'all';
+
+       function renderQuestions() {
+           const container = document.getElementById('quizContainer');
+           container.innerHTML = '';
+           
+           const filtered = currentFilter === 'all' 
+               ? questions 
+               : questions.filter(q => q.category === currentFilter);
+           
+           filtered.forEach((q, index) => {
+               const card = document.createElement('div');
+               card.className = 'question-card';
+               card.style.animationDelay = `${index * 0.05}s`;
+               
+               const optionsHtml = q.options.map((opt, i) => {
+                   const letter = String.fromCharCode(65 + i);
+                   const isSelected = userAnswers[q.id] === i;
+                   const isCorrect = q.correct === i;
+                   const isWrong = isSelected && !isCorrect;
+                   const showCorrect = userAnswers[q.id] !== undefined && isCorrect;
+                   
+                   let classes = 'option';
+                   if (isSelected) classes += ' selected';
+                   if (showCorrect) classes += ' correct';
+                   if (isWrong) classes += ' wrong';
+                   
+                   return `
+                       <div class="${classes}" onclick="selectOption(${q.id}, ${i})" data-qid="${q.id}" data-oid="${i}">
+                           <span class="option-letter">${letter}</span>
+                           <span>${opt}</span>
+                       </div>
+                   `;
+               }).join('');
+               
+               const feedbackHtml = userAnswers[q.id] !== undefined ? `
+                   <div class="feedback ${userAnswers[q.id] === q.correct ? 'correct' : 'wrong'} show">
+                       <strong>${userAnswers[q.id] === q.correct ? '✓ Correct!' : '✗ Incorrect'}</strong><br>
+                       ${q.explanation}
+                   </div>
+               ` : '';
+               
+               card.innerHTML = `
+                   <div class="question-text">
+                       <span class="question-number">${q.id}</span>
+                       ${q.question}
+                   </div>
+                   <div class="options">
+                       ${optionsHtml}
+                   </div>
+                   ${feedbackHtml}
+               `;
+               
+               container.appendChild(card);
+           });
+           
+           updateStats();
+       }
+
+       function selectOption(qid, oid) {
+           userAnswers[qid] = oid;
+           renderQuestions();
+           
+           setTimeout(() => {
+               const card = document.querySelector(`[data-qid="${qid}"]`).closest('.question-card');
+               const feedback = card.querySelector('.feedback');
+               if (feedback) {
+                   feedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+               }
+           }, 100);
+       }
+
+       function updateStats() {
+           const answered = Object.keys(userAnswers).length;
+           const correct = Object.entries(userAnswers).filter(([qid, ans]) => {
+               const q = questions.find(q => q.id == qid);
+               return q && q.correct === ans;
+           }).length;
+           const percent = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+           
+           document.getElementById('answeredCount').textContent = answered;
+           document.getElementById('correctCount').textContent = correct;
+           document.getElementById('scorePercent').textContent = percent + '%';
+           document.getElementById('progressFill').style.width = (answered / questions.length * 100) + '%';
+       }
+
+       function checkAllAnswers() {
+           const unanswered = questions.filter(q => userAnswers[q.id] === undefined);
+           if (unanswered.length > 0) {
+               alert(`You have ${unanswered.length} unanswered questions. Please answer all questions before checking.`);
+               const firstUnanswered = unanswered[0];
+               const card = document.querySelector(`[data-qid="${firstUnanswered.id}"]`);
+               if (card) card.closest('.question-card').scrollIntoView({ behavior: 'smooth' });
+               return;
+           }
+           
+           const correct = Object.entries(userAnswers).filter(([qid, ans]) => {
+               const q = questions.find(q => q.id == qid);
+               return q && q.correct === ans;
+           }).length;
+           const percent = Math.round((correct / questions.length) * 100);
+           
+           document.getElementById('scoreText').textContent = percent + '%';
+           document.getElementById('scoreCircle').style.setProperty('--score-deg', (percent / 100 * 360) + 'deg');
+           
+           let message = '';
+           if (percent >= 90) message = 'Outstanding! You\'re a physics master! 🌟';
+           else if (percent >= 80) message = 'Great job! You really know your physics! 👏';
+           else if (percent >= 70) message = 'Good work! Keep studying! 📚';
+           else if (percent >= 60) message = 'Not bad! Room for improvement! 💪';
+           else message = 'Keep practicing! You\'ll get there! 🎯';
+           
+           document.getElementById('resultMessage').textContent = `${message} You got ${correct} out of ${questions.length} correct.`;
+           document.getElementById('resultPanel').classList.add('show');
+           document.getElementById('mainControls').style.display = 'none';
+           window.scrollTo({ top: 0, behavior: 'smooth' });
+       }
+
+       function restartQuiz() {
+           userAnswers = {};
+           document.getElementById('resultPanel').classList.remove('show');
+           document.getElementById('mainControls').style.display = 'flex';
+           renderQuestions();
+           window.scrollTo({ top: 0, behavior: 'smooth' });
+       }
+
+       function showReview() {
+           document.getElementById('resultPanel').classList.remove('show');
+           document.getElementById('mainControls').style.display = 'flex';
+           renderQuestions();
+       }
+
+       function filterCategory(cat) {
+           currentFilter = cat;
+           document.querySelectorAll('.category-tab').forEach(tab => {
+               tab.classList.remove('active');
+               if (tab.textContent.toLowerCase().includes(cat === 'all' ? 'all' : 
+                   cat === 'work' ? 'work' : 
+                   cat === 'momentum' ? 'momentum' :
+                   cat === 'kinematics' ? 'kinematics' : 'shm')) {
+                   tab.classList.add('active');
+               }
+           });
+           renderQuestions();
+       }
+
+       renderQuestions();
+   </script>
+</body>
+</html>
